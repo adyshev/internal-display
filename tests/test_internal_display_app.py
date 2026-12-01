@@ -35,7 +35,12 @@ precondition(feedback.transition(to: .recovery, enabled: true)?.contains("attent
 for _ in 0..<1000 { precondition(feedback.transition(to: .recovery, enabled: true) == nil) }
 precondition(feedback.transition(to: .unavailable, enabled: true) == nil)
 precondition(feedback.transition(to: .on, enabled: true) == nil)
-precondition(feedback.transition(to: .off, enabled: true) == "Built-in display off")
+#if arch(x86_64)
+let expectedOffFeedback = "Built-in display dimmed"
+#else
+let expectedOffFeedback = "Built-in display off"
+#endif
+precondition(feedback.transition(to: .off, enabled: true) == expectedOffFeedback)
 precondition(feedback.transition(to: .on, enabled: true) == "Built-in display restored")
 precondition(Shortcut.standard.valid)
 precondition(Shortcut.standard.description == "⌃⌥⇧⌘B")

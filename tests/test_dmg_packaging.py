@@ -19,6 +19,11 @@ SPEC = importlib.util.spec_from_file_location('package_dmg', ROOT / 'scripts/pac
 dmg = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(dmg)
 COMMIT = 'a' * 40
+NOTICES = {
+    'Contents/Resources/LICENSE': ROOT / 'LICENSE',
+    'Contents/Resources/THIRD-PARTY-NOTICES.md': ROOT / 'THIRD-PARTY-NOTICES.md',
+    'Contents/Resources/Sparkle-LICENSE.txt': ROOT / 'Dependencies/Sparkle-LICENSE.txt',
+}
 
 
 def fake_bundle(parent, architecture=None):
@@ -31,6 +36,8 @@ def fake_bundle(parent, architecture=None):
         path.write_bytes(b'synthetic signed bytes')
         entry = dmg.FRAMEWORK_ENTRIES.get(name.removeprefix(dmg.FRAMEWORK_PREFIX), {}) if name.startswith(dmg.FRAMEWORK_PREFIX) else {}
         path.chmod(0o755 if name.startswith('Contents/MacOS/') or entry.get('executable') else 0o644)
+    for name, source in NOTICES.items():
+        (app / name).write_bytes(source.read_bytes())
     for name, target in links.items():
         (app / name).symlink_to(target)
     (app / 'Contents/Info.plist').write_bytes(plistlib.dumps({
@@ -205,6 +212,54 @@ class DMGPackaging(unittest.TestCase):
             self.assertIn(option, attach)
         self.assertEqual(sum(c[1] == '--verify' for c in self.tools.calls), 12)
         self.assertEqual(sum(c[1] == '--display' for c in self.tools.calls), 12)
+
+    def test_required_notices_survive_staging_and_readonly_image_verification(self):
+        observed = []
+        expected = {name: source.read_bytes() for name, source in NOTICES.items()}
+
+        def runner(command, label, timeout=120):
+            result = self.tools(command, label, timeout)
+            if command[0] == '/usr/bin/hdiutil' and command[1] in ('create', 'attach'):
+                folder = self.tools.stage if command[1] == 'create' else Path(command[command.index('-mountpoint') + 1])
+                observed.append({name: (folder / dmg.APP_NAME / name).read_bytes() for name in NOTICES})
+            return result
+
+        dmg.package(self.app, self.output, COMMIT, self.notes, runner)
+        self.assertEqual(observed, [expected, expected])
+
+    def test_both_architectures_require_complete_unmodified_notices(self):
+        for architecture in ('arm64', 'x86_64'):
+            shutil.rmtree(self.app)
+            self.app = fake_bundle(self.root, architecture)
+            for name, source in NOTICES.items():
+                with self.subTest(architecture=architecture, notice=name):
+                    path = self.app / name
+                    path.unlink()
+                    with self.assertRaisesRegex(dmg.PackageError, 'allowlist'):
+                        dmg.bundle_metadata(self.app, architecture)
+                    path.write_bytes(b'Changed license notice')
+                    with self.assertRaisesRegex(dmg.PackageError, 'notice'):
+                        dmg.bundle_metadata(self.app, architecture)
+                    path.write_bytes(source.read_bytes())
+                    self.assertEqual(dmg.bundle_metadata(self.app, architecture), ('1.2.3', '4'))
+
+    def test_mounted_notice_tampering_detaches_and_withholds_release_metadata(self):
+        for index, name in enumerate(NOTICES):
+            with self.subTest(notice=name):
+                output = self.root / f'tampered-notice-{index}'
+
+                def runner(command, label, timeout=120):
+                    result = self.tools(command, label, timeout)
+                    if command[0] == '/usr/bin/hdiutil' and command[1] == 'attach':
+                        mount = Path(command[command.index('-mountpoint') + 1])
+                        (mount / dmg.APP_NAME / name).write_bytes(b'Changed mounted notice')
+                    return result
+
+                with self.assertRaisesRegex(dmg.PackageError, 'notice'):
+                    dmg.package(self.app, output, COMMIT, self.notes, runner)
+                self.assertEqual(self.tools.calls[-1][1], 'detach')
+                self.assertFalse((output / 'release.json').exists())
+                self.assertFalse((output / 'SHA256SUMS').exists())
 
     def test_existing_output_is_not_changed(self):
         self.output.mkdir()

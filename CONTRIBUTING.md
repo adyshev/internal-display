@@ -21,3 +21,7 @@ Use a task branch such as `codex/short-description` and open a PR targeting `mai
 Ordinary PRs retain the version/build and add notes to [UNRELEASED.md](UNRELEASED.md). Release changes follow [the release policy](docs/RELEASE-PIPELINE.md). Merge through GitHub only after every applicable check passes for the current head; changed heads or bases require fresh validation. A release also requires CI on its exact merged commit. No direct pushes to `main`.
 
 Contributions are provided under the repository’s [MIT license](LICENSE). Preserve third-party licenses and document asset provenance in [docs/ASSETS.md](docs/ASSETS.md).
+
+## Main branch protection
+
+Changes reach main only through a PR with a successful, up-to-date app-ci check. Outside contributions require approval from the code owner, @adyshev; new pushes invalidate stale approval. Maintainer-authored PRs may use the maintainer’s review-only exception after independent review, while PR and CI requirements still apply. Force pushes and deletion of main are blocked.

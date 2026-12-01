@@ -24,7 +24,7 @@ class ReleaseWorkflow(unittest.TestCase):
         for path in [*(ROOT / '.github/workflows').glob('*.yml'), ROOT / 'deployment/site-update-ci.yml']:
             runners = [line.strip() for line in path.read_text().splitlines() if 'runs-on:' in line]
             self.assertTrue(runners)
-            self.assertTrue(all(line == 'runs-on: macos-26' for line in runners))
+            self.assertTrue(all(line == 'runs-on: macos-26-intel' for line in runners))
 
     def test_delivery_requires_explicit_credential_migration(self):
         workflow = (ROOT / '.github/workflows/beta-delivery.yml').read_text()

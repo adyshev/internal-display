@@ -87,6 +87,16 @@ class SignedBundlePackaging(unittest.TestCase):
             self.assertIn(representation, icon)
 
 
+    def test_signed_bundle_preserves_project_and_third_party_notices_verbatim(self):
+        for source, bundled in (
+            ('LICENSE', 'LICENSE'),
+            ('THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md'),
+            ('Dependencies/Sparkle-LICENSE.txt', 'Sparkle-LICENSE.txt'),
+        ):
+            with self.subTest(notice=bundled):
+                self.assertEqual((self.app / 'Contents/Resources' / bundled).read_bytes(),
+                                 (ROOT / source).read_bytes())
+
     def test_helpers_and_outer_bundle_have_valid_local_signatures(self):
         for relative in ('Contents/MacOS/KeyboardBacklight', 'Contents/MacOS/PanelPower', ''):
             with self.subTest(target=relative or 'app'):
