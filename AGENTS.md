@@ -12,3 +12,7 @@ Read CONTEXT.md then README.md. Use Sources/ for production and tests/ for hardw
 - Follow docs/SPEC-DRIVEN-DEVELOPMENT.md; keep specs/index.json and docs/DEPENDENCIES.md accurate. Ordinary PRs retain version/build and update UNRELEASED.md. Approved release PRs declare release-plan.json, version/build and CHANGELOG; immutable versioned beta artifacts only after exact-commit CI.
 - Until stable, focus on free beta, compatibility, privacy and safe automatic updates. No pricing/checkout/App Store expansion in routine tasks. Preserve update deferral while OFF/recovery and distinguish update relaunch from login.
 - Before push, run python3 scripts/check-source-export.py and manually review source/metadata. Narrow hygiene checks do not prove absence of all sensitive content.
+
+## Enforced main protection
+
+All changes must use PRs and passing current-head app-ci; no direct pushes, force pushes or deletion. A separate code-owner review rule requires maintainer approval and dismisses stale approvals. Only adyshev has a PR-only review exception for maintainer-authored PRs (Codex uses this same account). Never use that exception for an outside-authored PR: submit a current-head approving review as adyshev first. The exception never bypasses PR-only or CI rules. New pushes require fresh checks and outside approvals.
