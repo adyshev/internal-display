@@ -1,0 +1,7 @@
+# Unreleased changes
+
+- Publish application source under MIT with a product README, reviewed interface images and public GitHub bug form.
+- Replace the native custom reporting form/upload/retry queue with a fixed browser link; clear only obsolete report retry storage and preserve local error messaging, settings and recovery.
+- Move public contributor validation to isolated hosted macOS CI; preserve exact-commit release gates and existing 1.8.5 update/download bytes.
+
+These source changes are not included in the existing 1.8.5 (40) download. Production signing configuration in the new repository remains a gate before its next consumer release.

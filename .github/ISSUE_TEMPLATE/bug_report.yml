@@ -1,0 +1,79 @@
+name: Bug report
+description: Report a reproducible problem with Internal Display.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is a public GitHub issue. A GitHub account is required, and your report and account identity will be visible publicly. Discussion and status tracking happen here.
+
+        Share only technical details you are comfortable publishing. Do not include personal information, contact details, raw logs, personal paths, serial numbers, unique device identifiers or private screenshots. No attachments are requested. Nothing is collected or prefilled from your Mac, and this form does not send your report to AI.
+
+        For a sensitive security finding, read SECURITY.md before posting. Do not perform unattended display-power tests to complete this form.
+  - type: checkboxes
+    id: public-report
+    attributes:
+      label: Public report
+      options:
+        - label: I understand this report and my GitHub account identity are public, and I have removed private information.
+          required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: App version and build
+      description: Find these in About. Say whether this is a website download or a source build.
+      placeholder: "1.8.5 (40), website download"
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      placeholder: "macOS 26.1"
+    validations:
+      required: true
+  - type: input
+    id: mac-model
+    attributes:
+      label: Mac model and chip
+      description: Model family/year and chip are enough. Do not include a serial number or device name.
+      placeholder: "MacBook Air, M-series chip"
+    validations:
+      required: true
+  - type: textarea
+    id: display-setup
+    attributes:
+      label: Display setup
+      description: External display count, connection type (direct/dock), extended or mirrored layout, and whether the lid was open. No identifiers or screenshots needed.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Describe the smallest repeatable sequence, including relevant app settings. Use synthetic examples; do not paste logs.
+      placeholder: |
+        1. Open Internal Display.
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Describe what you physically observed on the built-in screen, external screen and keyboard, as relevant. An API success message alone does not establish physical behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: recovery
+    attributes:
+      label: Recovery observations
+      description: What happened with Turn On, your configured shortcut, quit, sleep or disconnect, if already observed? Say “not tested” where appropriate; no extra hardware trial is required.
+    validations:
+      required: true

@@ -1,0 +1,59 @@
+name: Site Update CI
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: site-update-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  site-ci:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate exact revision and increasing beta feed
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git merge-base --is-ancestor "$BASE_SHA" HEAD
+          git diff --check "$BASE_SHA" HEAD
+          python3 scripts/promote-update.py --base "$BASE_SHA"
+  deploy:
+    needs: site-ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.BETA_DELIVERY_ENABLED == 'true'
+    runs-on: macos-26
+    environment: beta-website
+    concurrency:
+      group: beta-feed-promotion
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@cabfdba3510de1431bac9dba27511d97497fc100
+        with:
+          role-to-assume: ${{ vars.UPDATE_DEPLOY_ROLE }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - run: python3 -m pip install boto3==1.40.0
+      - name: Promote only after exact-commit CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATE_STAGING_BUCKET: ${{ vars.UPDATE_STAGING_BUCKET }}
+          UPDATE_PUBLIC_BUCKET: ${{ vars.UPDATE_PUBLIC_BUCKET }}
+          UPDATE_ORIGIN: ${{ vars.UPDATE_ORIGIN }}
+          BASE_SHA: ${{ github.event.before }}
+        run: python3 scripts/promote-update.py --base "$BASE_SHA" --deploy

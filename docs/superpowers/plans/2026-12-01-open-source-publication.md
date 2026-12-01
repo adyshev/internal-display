@@ -1,0 +1,13 @@
+# Open-source publication implementation plan
+
+Approved scope and constraints are recorded in the sibling design specification.
+
+1. App cleanup: specify native GitHub bug links; replace report UI/upload/retry with static browser links; clear only legacy retry data; preserve keyboard failure messaging and updater URL validation. Remove unused report backend/research modules and report-only tests. Verify absence of HTTP reporting and regression-test retained helper/recovery behavior.
+2. Public CI and release contracts: pin the new canonical repo, validate the approved README bootstrap without treating import as a new consumer release, use isolated hosted macOS validation for public/fork PRs, keep main/PR/immutable artifact provenance checks. Preserve existing feeds and leave unconfigured signing/delivery disabled. Update meaningful policy tests.
+3. Public README and MIT: write product-first copy based on approved site content, reuse Settings and Statistics images with light/dark rendering and provenance, add license/notices and source/contribution/support documentation. Never publish report images, user screenshots, private paths, raw reports or historical personal metadata.
+4. Site migration: specify five-language public GitHub and Report a bug links; remove native report showcase and old private reporting/privacy claims; retain current download bytes and app signing disclosures. Run npm check and desktop/mobile browser QA.
+5. Privacy-safe source review: keep the old repo private and export only the sanitized current tree, update spec index/dependencies, narrowly allow reviewed README image hashes, audit files and new commit metadata. Review both final diffs independently.
+6. Publication: push only the new task branch; require exact-head CI and current base before PR merge, then exact-main CI. Verify anonymous public source and bug form before merging/deploying site. No source import is a consumer release, no old asset overwrite, no automated hardware transitions.
+7. Retire private intake: stop new acceptance and delivery using reviewed Terraform changes while retaining bounded expiry cleanup for already accepted data; no report payload reads. Preserve state/credentials privately and report any remaining credential/retention gates accurately. Remove temporary credentials after use.
+
+Ownership is split by module with no cross-owner reverts. Ordinary source import retains 1.8.5/40 and records changes in UNRELEASED. Public beta release storage is approved as part of the open-source direction; migration must explicitly update publisher visibility checks while preserving source/CI provenance. Existing private signing credentials are never copied into source or logs.

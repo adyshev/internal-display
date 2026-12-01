@@ -1,0 +1,269 @@
+{
+  "schema_version": 1,
+  "specs": [
+    {
+      "id": "ID-001",
+      "title": "Guarded built-in panel power",
+      "status": "implemented",
+      "document": "specs/ID-001.md",
+      "depends_on": [],
+      "code": [
+        "Sources/PanelPower.c",
+        "Sources/DisplayControl.swift",
+        "Sources/PanelCompatibility.h",
+        "Sources/main.swift"
+      ],
+      "tests": [
+        "tests/test_panel_power.py",
+        "tests/test_panel_compatibility.py",
+        "tests/panel_compatibility_fixture.c",
+        "tests/test_app_warning.py"
+      ]
+    },
+    {
+      "id": "ID-002",
+      "title": "Session ownership and safe recovery",
+      "status": "implemented",
+      "document": "specs/ID-002.md",
+      "depends_on": [
+        "ID-001"
+      ],
+      "code": [
+        "Sources/PanelPower.c",
+        "Sources/PanelPowerSession.swift",
+        "Sources/main.swift",
+        "Sources/UpdatePolicy.swift",
+        "Sources/PanelSessionProtocol.h"
+      ],
+      "tests": [
+        "tests/test_panel_session.py",
+        "tests/test_panel_power.py",
+        "tests/test_app_warning.py"
+      ]
+    },
+    {
+      "id": "ID-003",
+      "title": "Built-in keyboard coordination",
+      "status": "validated",
+      "document": "specs/ID-003.md",
+      "depends_on": [
+        "ID-002"
+      ],
+      "code": [
+        "Sources/KeyboardBacklight.m",
+        "Sources/main.swift"
+      ],
+      "tests": [
+        "tests/test_keyboard_backlight.py",
+        "tests/test_app_keyboard.py"
+      ]
+    },
+    {
+      "id": "ID-004",
+      "title": "Consent and recoverable headless operation",
+      "status": "implemented",
+      "document": "specs/ID-004.md",
+      "depends_on": [
+        "ID-002",
+        "ID-003"
+      ],
+      "code": [
+        "scripts/render-app-icon.swift",
+        "Resources/Info.plist",
+        "Sources/WarningPanel.swift",
+        "Sources/Preferences.swift",
+        "Sources/LoginSupport.swift",
+        "Sources/main.swift",
+        "docs/IDLE-PERFORMANCE.md"
+      ],
+      "tests": [
+        "tests/test_app_warning.py",
+        "tests/test_internal_display_app.py",
+        "tests/test_bundle_resources.py",
+        "tests/test_status_feedback.py",
+        "tests/test_login_support.py"
+      ]
+    },
+    {
+      "id": "ID-005",
+      "title": "Public GitHub bug reporting",
+      "status": "implemented",
+      "document": "specs/ID-005.md",
+      "depends_on": [
+        "ID-001",
+        "ID-002"
+      ],
+      "code": [
+        "Sources/BugReporting.swift",
+        "Sources/KeyboardPreparation.swift",
+        "Sources/ServiceURL.swift",
+        "Sources/main.swift",
+        "Sources/StatisticsWindow.swift",
+        "Resources/PrivacyInfo.xcprivacy",
+        "docs/PRIVACY.md",
+        ".github/ISSUE_TEMPLATE/bug_report.yml"
+      ],
+      "tests": [
+        "tests/test_app_keyboard.py",
+        "tests/test_beta_services.py",
+        "tests/test_bundle_resources.py"
+      ]
+    },
+    {
+      "id": "ID-006",
+      "title": "Safe automatic beta updates",
+      "status": "implemented",
+      "document": "specs/ID-006.md",
+      "depends_on": [
+        "ID-001",
+        "ID-002",
+        "ID-004",
+        "ID-007"
+      ],
+      "code": [
+        "Sources/UpdatePolicy.swift",
+        "Sources/BetaUpdater.swift",
+        "Sources/main.swift",
+        "Sources/PanelPowerSession.swift",
+        "Dependencies/Sparkle.json",
+        "scripts/fetch-sparkle.py",
+        "build.sh",
+        ".github/workflows/beta-delivery.yml",
+        "scripts/prepare-beta-update.py",
+        "scripts/deliver-beta-update.py",
+        "scripts/merge-site-update.py",
+        "scripts/configure-release-keychain.py",
+        "deployment/promote-update.py",
+        "deployment/site-update-ci.yml",
+        "scripts/stage-pages-update.py",
+        "deployment/pages/package.json",
+        "deployment/pages/package-lock.json",
+        "scripts/update-contract.py"
+      ],
+      "tests": [
+        "tests/test_beta_services.py",
+        "tests/test_bundle_resources.py",
+        "tests/test_dmg_packaging.py",
+        "tests/test_sparkle_adapter.py",
+        "tests/test_update_delivery.py",
+        "tests/test_legacy_intel.py"
+      ]
+    },
+    {
+      "id": "ID-007",
+      "title": "PR-gated DMG and release notes",
+      "status": "implemented",
+      "document": "specs/ID-007.md",
+      "depends_on": [
+        "ID-001",
+        "ID-002"
+      ],
+      "code": [
+        ".github/workflows/app-ci.yml",
+        "scripts/package-dmg.py",
+        "scripts/publish-release.py",
+        "scripts/check-version.py",
+        "scripts/check-specs.py",
+        "scripts/release-notes.py",
+        "CHANGELOG.md",
+        "release-plan.json",
+        "UNRELEASED.md",
+        ".github/workflows/beta-delivery.yml",
+        "Resources/ReleaseArchitectures.json"
+      ],
+      "tests": [
+        "tests/test_dmg_packaging.py",
+        "tests/test_publish_release.py",
+        "tests/test_release_policy.py",
+        "tests/test_specs_and_changelog.py",
+        "tests/test_release_workflow.py"
+      ]
+    },
+    {
+      "id": "ID-008",
+      "title": "Website beta distribution",
+      "status": "proposed",
+      "document": "specs/ID-008.md",
+      "depends_on": [
+        "ID-005",
+        "ID-006",
+        "ID-007"
+      ],
+      "code": [],
+      "tests": []
+    },
+    {
+      "id": "ID-009",
+      "title": "Local display-off statistics",
+      "status": "implemented",
+      "document": "specs/ID-009.md",
+      "depends_on": [
+        "ID-001",
+        "ID-002",
+        "ID-003"
+      ],
+      "code": [
+        "Sources/DisplayStatistics.swift",
+        "Sources/StatisticsWindow.swift",
+        "Sources/main.swift",
+        "scripts/render-statistics.swift"
+      ],
+      "tests": [
+        "tests/test_display_statistics.py"
+      ]
+    },
+    {
+      "id": "ID-010",
+      "title": "Experimental Intel dimming",
+      "status": "implemented",
+      "document": "specs/ID-010.md",
+      "depends_on": [
+        "ID-002",
+        "ID-003",
+        "ID-004",
+        "ID-009",
+        "ID-006"
+      ],
+      "code": [
+        "Sources/IntelDimming.c",
+        "Sources/PanelSessionProtocol.h",
+        "build.sh",
+        "Sources/main.swift",
+        "Sources/DisplayControl.swift",
+        "Sources/StatisticsWindow.swift",
+        "scripts/package-dmg.py"
+      ],
+      "tests": [
+        "tests/test_intel_dimming.py",
+        "tests/test_panel_power.py",
+        "tests/test_rosetta_preview.py",
+        "tests/test_legacy_intel.py",
+        "tests/test_dmg_packaging.py"
+      ]
+    },
+    {
+      "id": "ID-011",
+      "title": "Public source and product documentation",
+      "status": "implemented",
+      "document": "specs/ID-011.md",
+      "depends_on": [
+        "ID-005",
+        "ID-007",
+        "ID-008"
+      ],
+      "code": [
+        "README.md",
+        "LICENSE",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "docs/ASSETS.md",
+        "THIRD-PARTY-NOTICES.md",
+        "scripts/check-source-export.py",
+        ".github/ISSUE_TEMPLATE/bug_report.yml"
+      ],
+      "tests": [
+        "tests/test_source_export.py"
+      ]
+    }
+  ]
+}

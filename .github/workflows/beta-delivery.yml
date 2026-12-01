@@ -1,0 +1,125 @@
+name: Beta delivery
+on:
+  # GITHUB_TOKEN-created releases do not trigger another release workflow.
+  workflow_run:
+    workflows: [App CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published beta tag to retry (never overwrite staged bytes)
+        required: true
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+jobs:
+  release-gate:
+    if: >-
+      github.repository == 'adyshev/internal-display' &&
+      vars.BETA_CREDENTIALS_MIGRATED == 'true' &&
+      vars.BETA_DELIVERY_ENABLED == 'true' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))
+    runs-on: macos-26
+    outputs:
+      published: ${{ steps.gate.outputs.published }}
+    steps:
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = workflow_dispatch ]; then
+            echo 'published=true' >> "$GITHUB_OUTPUT"
+          else
+            published=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?filter=latest&per_page=100" --jq '[.jobs[] | select(.name == "Publish beta release" and .conclusion == "success")] | length')
+            if [ "$published" = 1 ]; then
+              echo 'published=true' >> "$GITHUB_OUTPUT"
+            else
+              echo 'published=false' >> "$GITHUB_OUTPUT"
+            fi
+          fi
+  prepare:
+    needs: release-gate
+    if: needs.release-gate.outputs.published == 'true'
+    runs-on: macos-26
+    timeout-minutes: 40
+    environment: beta-signing
+    outputs:
+      artifact: ${{ steps.artifact.outputs.artifact-id }}
+    concurrency:
+      group: beta-prepare-${{ github.event.workflow_run.head_sha || github.event.release.tag_name || inputs.tag }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.event.release.tag_name || inputs.tag }}
+          fetch-depth: 0
+          fetch-tags: true
+          persist-credentials: false
+      - name: Require reviewed main ancestry before accessing signing credentials
+        run: git merge-base --is-ancestor HEAD origin/main
+      - name: Configure ephemeral signing keychain
+        if: vars.BETA_SIGNING_MODE == 'notarized'
+        env:
+          DEVELOPER_ID_P12: ${{ secrets.DEVELOPER_ID_P12 }}
+          DEVELOPER_ID_PASSWORD: ${{ secrets.DEVELOPER_ID_PASSWORD }}
+          NOTARY_PRIVATE_KEY: ${{ secrets.NOTARY_PRIVATE_KEY }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+        run: python3 scripts/configure-release-keychain.py
+      - name: Verify published release and sign both tested architecture updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEVELOPER_ID_IDENTITY: ${{ vars.DEVELOPER_ID_IDENTITY }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+          SIGNING_MODE: ${{ vars.BETA_SIGNING_MODE }}
+        run: |
+          tag=$(python3 -c 'import plistlib; print("v"+plistlib.load(open("Resources/Info.plist","rb"))["CFBundleShortVersionString"]+"-beta.1")')
+          python3 scripts/prepare-beta-update.py --tag "$tag" --mode "$SIGNING_MODE" --output "$RUNNER_TEMP/beta-update"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: artifact
+        with:
+          name: signed-beta-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/beta-update/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove ephemeral signing keychain
+        if: always() && vars.BETA_SIGNING_MODE == 'notarized'
+        run: python3 scripts/configure-release-keychain.py --cleanup
+  stage:
+    needs: prepare
+    runs-on: macos-26
+    timeout-minutes: 25
+    environment: beta-staging
+    concurrency:
+      group: beta-feed-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || inputs.tag }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact }}
+          path: ${{ runner.temp }}/beta-update
+          merge-multiple: true
+          digest-mismatch: error
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - run: npm ci --prefix deployment/pages --ignore-scripts --no-audit --no-fund
+      - name: Preserve both immutable histories and validate feed ordering
+        run: python3 scripts/stage-pages-update.py --input "$RUNNER_TEMP/beta-update" --output "$RUNNER_TEMP/update-site"
+      - name: Atomically publish both signed update feeds
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PAGES_PROJECT: ${{ vars.UPDATE_PAGES_PROJECT }}
+        run: |
+          test -n "$PAGES_PROJECT"
+          deployment/pages/node_modules/.bin/wrangler pages deploy "$RUNNER_TEMP/update-site" --project-name "$PAGES_PROJECT" --branch main
