@@ -52,7 +52,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     var updateHint: NSTextField!
     var updateMenuItem: NSMenuItem?
     var keyboardPreparation: KeyboardPreparation = .unknown
-    var openBugURL: (URL) -> Bool = { NSWorkspace.shared.open($0) }
     var updateLaunch = false
     var userQuitRequested = false
     let icons: [NSImage] = [displayIcon(.on), displayIcon(.off), displayIcon(.unavailable)]
@@ -128,8 +127,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             status.menu = menu
             updateMenuItem = menu.insertItem(withTitle: "Check for Updates…", action: #selector(checkUpdates), keyEquivalent: "", at: 2)
             updateMenuItem?.target = self
-            let report = menu.insertItem(withTitle: "Report a bug", action: #selector(reportBug), keyEquivalent: "", at: 3)
-            report.target = self
             betaUpdater.safety = { [weak self] in self?.updateSafety ?? UpdateSafety(recovering: true) }
             betaUpdater.prepare = { [weak self] in
                 guard let self, self.updateSafety.safe, self.hotKey != nil,
@@ -800,10 +797,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             if !betaUpdater.installing { betaUpdater.check() }
         } catch { show(error) }
     }
-    @objc func reportBug() {
-        _ = openBugURL(BugReporting.issueURL)
-    }
-
     @objc func quit() { userQuitRequested = true; NSApp.terminate(nil); userQuitRequested = false }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         // Rejected startup never created sessions or services to restore.
@@ -831,8 +824,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         alert.messageText = "Internal Display"
         alert.informativeText = error.localizedDescription
         alert.addButton(withTitle: "OK")
-        alert.addButton(withTitle: "Report a bug")
-        if alert.runModal() == .alertSecondButtonReturn { reportBug() }
+        alert.runModal()
     }
 }
 

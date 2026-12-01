@@ -106,7 +106,8 @@
       "tests": [
         "tests/test_app_keyboard.py",
         "tests/test_beta_services.py",
-        "tests/test_bundle_resources.py"
+        "tests/test_bundle_resources.py",
+        "tests/test_display_statistics.py"
       ]
     },
     {

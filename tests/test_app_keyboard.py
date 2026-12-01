@@ -81,21 +81,7 @@ func expectFailure(_ operation: () throws -> Void) {
     do { try operation() } catch { failed = true }
     precondition(failed, "Expected controlled failure")
 }
-if scenario == "bug-link" {
-    var opened: [URL] = []
-    app.openBugURL = { url in opened.append(url); return false }
-    app.keyboardRecoveryNeeded = true
-    app.changing = true
-    app.startupDeadline = Date(timeIntervalSince1970: 123)
-    app.reportBug()
-    precondition(opened.map(\.absoluteString) == ["https://github.com/adyshev/internal-display/issues/new?template=bug_report.yml"])
-    app.openBugURL = { url in opened.append(url); return true }
-    app.reportBug()
-    precondition(opened.count == 2 && opened[0] == opened[1])
-    precondition(app.keyboardRecoveryNeeded && app.changing)
-    precondition(app.startupDeadline == Date(timeIntervalSince1970: 123))
-    precondition(app.keyboardOriginal == nil && app.keyboardProcess == nil && app.keyboardInput == nil)
-} else if scenario == "retired-retry" {
+if scenario == "retired-retry" {
     defaults.set(true, forKey: "turnOffAtLogin")
     defaults.set(Data([1, 2, 3]), forKey: "shortcut")
     defaults.set(42, forKey: "unrelated-setting")
@@ -226,11 +212,6 @@ class AppKeyboardIntegration(unittest.TestCase):
                         break
                     time.sleep(0.01)
             return log.read_text().splitlines()
-
-    def test_bug_action_opens_only_static_form_without_altering_recovery(self):
-        result = subprocess.run([str(self.executable), 'bug-link'], capture_output=True, text=True, timeout=10)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn('PASS bug-link', result.stdout)
 
     def test_startup_purges_retired_retry_without_changing_other_settings(self):
         result = subprocess.run([str(self.executable), 'retired-retry'], capture_output=True, text=True, timeout=10)

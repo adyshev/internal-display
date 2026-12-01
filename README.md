@@ -57,7 +57,7 @@ Physical testing covers limited setups. Apple Silicon OFF/ON and recovery observ
 2. Keep one installed copy at a stable location, especially if you enable Launch at login. Quit an older copy before opening another.
 3. Check your recovery shortcut in Settings, then choose **Turn Off** from the menu bar.
 
-The current downloadable beta is **1.8.5** and is **not notarized by Apple**. Check the website for current release details and checksums. This repository also contains unreleased changes; source publication does not replace the existing download or update artifacts. See [UNRELEASED.md](UNRELEASED.md).
+Website beta builds are **not notarized by Apple**. Check the website for the current downloadable version, release details and checksums. A source release does not replace website downloads or update artifacts until its delivery gates pass. See [UNRELEASED.md](UNRELEASED.md).
 
 ## Recovery and limits
 
@@ -69,7 +69,7 @@ The app prevents idle system sleep during a session, but **does not override lid
 
 ## Privacy and bugs
 
-There is no usage telemetry or automatic diagnostic sharing. This source replaces the legacy report form with **Report a bug**, which opens a fixed GitHub issue-form link without collecting or prefilling your environment. Existing 1.8.5 downloads still contain the legacy reporting interface; this change has not shipped in those binaries.
+There is no usage telemetry or automatic diagnostic sharing. The 1.9.0 release candidate replaces the legacy report form with **Report Issue** in About, opening the same fixed GitHub issue-form link as the website without collecting or prefilling your environment. Existing 1.8.5 downloads still contain the retired reporting interface.
 
 [Bug reports](https://github.com/adyshev/internal-display/issues/new?template=bug_report.yml) require a GitHub account. Your issue and account identity are public, and discussion happens on GitHub. Share only the requested technical details. **Do not post personal information, raw logs, personal paths, serial numbers, unique device identifiers or private screenshots.** Reports are not automatically submitted or sent to AI. See [SECURITY.md](SECURITY.md) for sensitive findings.
 
