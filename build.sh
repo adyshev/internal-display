@@ -52,6 +52,8 @@ if [[ "${ID_ROSETTA_TESTING:-0}" == 1 ]]; then
 fi
 cp "$source_dir/Resources/PrivacyInfo.xcprivacy" "$app/Contents/Resources/PrivacyInfo.xcprivacy"
 ditto "$sparkle/Sparkle.framework" "$app/Contents/Frameworks/Sparkle.framework"
+cp "$source_dir/LICENSE" "$app/Contents/Resources/LICENSE"
+cp "$source_dir/THIRD-PARTY-NOTICES.md" "$app/Contents/Resources/THIRD-PARTY-NOTICES.md"
 cp "$source_dir/Dependencies/Sparkle-LICENSE.txt" "$app/Contents/Resources/Sparkle-LICENSE.txt"
 # Generate the full-resolution system icon from original, auditable vector source.
 xcrun swiftc -swift-version 5 -module-cache-path "$cache" -framework AppKit \

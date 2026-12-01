@@ -20,6 +20,12 @@ import tempfile
 from xml.parsers.expat import ExpatError
 
 
+ROOT = Path(__file__).resolve().parents[1]
+BUNDLE_NOTICES = {
+    'Contents/Resources/LICENSE': 'LICENSE',
+    'Contents/Resources/THIRD-PARTY-NOTICES.md': 'THIRD-PARTY-NOTICES.md',
+    'Contents/Resources/Sparkle-LICENSE.txt': 'Dependencies/Sparkle-LICENSE.txt',
+}
 APP_NAME = 'Internal Display.app'
 BUNDLE_ID = 'local.dotfiles.InternalDisplay'
 EXECUTABLES = {'InternalDisplay', 'KeyboardBacklight', 'PanelPower'}
@@ -35,7 +41,7 @@ BUNDLE_DIRS = {'Contents', 'Contents/MacOS', 'Contents/Resources', 'Contents/_Co
 DEPENDENCY = json.loads((Path(__file__).resolve().parents[1] / 'Dependencies/Sparkle.json').read_text())
 FRAMEWORK_ENTRIES = DEPENDENCY['framework']
 FRAMEWORK_PREFIX = 'Contents/Frameworks/Sparkle.framework/'
-BUNDLE_FILES |= {'Contents/Resources/Sparkle-LICENSE.txt'} | {FRAMEWORK_PREFIX + k for k, v in FRAMEWORK_ENTRIES.items() if 'sha256' in v}
+BUNDLE_FILES |= BUNDLE_NOTICES.keys() | {FRAMEWORK_PREFIX + k for k, v in FRAMEWORK_ENTRIES.items() if 'sha256' in v}
 BUNDLE_DIRS |= {'Contents/Frameworks', 'Contents/Frameworks/Sparkle.framework'} | {FRAMEWORK_PREFIX + k for k, v in FRAMEWORK_ENTRIES.items() if 'directory' in v}
 BUNDLE_LINKS = {FRAMEWORK_PREFIX + k: v['link'] for k, v in FRAMEWORK_ENTRIES.items() if 'link' in v}
 
@@ -101,6 +107,9 @@ def bundle_metadata(app, architecture=None):
             raise PackageError('Bundle links and special files are not allowed.')
     if files != allowed_files or directories != allowed_directories or links != allowed_links:
         raise PackageError('Bundle contents differ from the reviewed packaging allowlist.')
+    for bundled, source in BUNDLE_NOTICES.items():
+        if (app / bundled).read_bytes() != (ROOT / source).read_bytes():
+            raise PackageError('Bundled license notice differs from the reviewed source.')
     for name, entry in FRAMEWORK_ENTRIES.items():
         if 'sha256' in entry:
             path = app / (FRAMEWORK_PREFIX + name)
