@@ -1,5 +1,5 @@
 {
-  "type": "patch",
-  "version": "1.8.5",
-  "build": 40
+  "type": "minor",
+  "version": "1.9.0",
+  "build": 41
 }

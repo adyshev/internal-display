@@ -4,6 +4,24 @@ Every approved release PR adds one release entry matching the version and build 
 `Resources/Info.plist`. Entries describe user-visible effects, validation and
 remaining limits; previous release entries are retained unchanged.
 
+## [1.9.0] — build 41
+
+### Added
+- Publish the app source under MIT and include the license and third-party notices in the app bundle.
+
+### Changed
+- Move Report Issue into About. It opens the same public GitHub bug form as the website in your browser; a GitHub account is required and reports are public.
+- Remove the custom report dialog, diagnostic upload and retry queue. Clear only obsolete report retry data while preserving settings and local statistics.
+- Keep error dialogs focused on their error message and remove the separate reporting menu entry.
+
+### Fixed
+- Discard obsolete private-report retry payloads on startup instead of retaining reports for a retired service.
+
+### Known limitations
+- Display and keyboard control, hardware guards and restoration behavior are unchanged. Hardware-free validation does not establish new physical compatibility.
+- Intel remains brightness dimming on macOS Monterey 12 or newer.
+- Developer ID signing and notarization remain consumer distribution gates; Sparkle signatures alone do not establish Apple notarization.
+
 ## [1.8.5] — build 40
 
 ### Added

@@ -3,6 +3,7 @@ import CoreGraphics
 
 /// Native AppKit controls, shared typography with Settings, content-sized height.
 final class StatisticsWindow: NSWindowController {
+    var openBugURL: (URL) -> Bool = { NSWorkspace.shared.open($0) }
     private let stack = NSStackView()
     private let estimateNote = NSTextField(wrappingLabelWithString: "")
     private var reference: EnergyReference = .none
@@ -61,6 +62,12 @@ final class StatisticsWindow: NSWindowController {
         privacy.contentTintColor = .linkColor
         privacy.font = .systemFont(ofSize: 13)
         links.addArrangedSubview(privacy)
+        let report = NSButton(title: "Report Issue", target: self, action: #selector(reportIssue))
+        report.isBordered = false
+        report.contentTintColor = .linkColor
+        report.font = .systemFont(ofSize: 13)
+        report.toolTip = "Open the public GitHub bug form in your browser. A GitHub account is required."
+        links.addArrangedSubview(report)
         identity.addArrangedSubview(links)
         header.addArrangedSubview(icon)
         header.addArrangedSubview(identity)
@@ -128,6 +135,9 @@ final class StatisticsWindow: NSWindowController {
         let line = NSBox(); line.boxType = .separator
         stack.addArrangedSubview(line)
         line.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
+    }
+    @objc private func reportIssue() {
+        _ = openBugURL(BugReporting.issueURL)
     }
     @objc private func openWebsite() {
         NSWorkspace.shared.open(URL(string: "https://display.heet.me")!)

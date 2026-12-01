@@ -69,7 +69,7 @@ The app prevents idle system sleep during a session, but **does not override lid
 
 ## Privacy and bugs
 
-There is no usage telemetry or automatic diagnostic sharing. This source replaces the legacy report form with **Report a bug**, which opens a fixed GitHub issue-form link without collecting or prefilling your environment. Existing 1.8.5 downloads still contain the legacy reporting interface; this change has not shipped in those binaries.
+There is no usage telemetry or automatic diagnostic sharing. The 1.9.0 release candidate replaces the legacy report form with **Report Issue** in About, opening the same fixed GitHub issue-form link as the website without collecting or prefilling your environment. Existing 1.8.5 downloads still contain the retired reporting interface.
 
 [Bug reports](https://github.com/adyshev/internal-display/issues/new?template=bug_report.yml) require a GitHub account. Your issue and account identity are public, and discussion happens on GitHub. Share only the requested technical details. **Do not post personal information, raw logs, personal paths, serial numbers, unique device identifiers or private screenshots.** Reports are not automatically submitted or sent to AI. See [SECURITY.md](SECURITY.md) for sensitive findings.
 

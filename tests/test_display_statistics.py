@@ -75,3 +75,42 @@ print("PASS local statistics")
             self.assertEqual(build.returncode,0,build.stderr)
             run = subprocess.run([str(executable)],capture_output=True,text=True,timeout=30)
             self.assertEqual(run.returncode,0,run.stderr)
+
+    def test_about_report_issue_opens_only_fixed_github_form(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            (p / 'main.swift').write_text(r'''
+import AppKit
+let app = NSApplication.shared
+app.setActivationPolicy(.prohibited)
+let suite = "about-report-test-" + UUID().uuidString
+let defaults = UserDefaults(suiteName: suite)!
+defer { defaults.removePersistentDomain(forName: suite) }
+defaults.set(42, forKey: "unrelated-setting")
+let stats = DisplayStatistics(defaults: defaults)
+let before = stats.totals()
+let controller = StatisticsWindow(statistics: stats)
+var opened: [URL] = []
+controller.openBugURL = { url in opened.append(url); return false }
+func buttons(_ view: NSView) -> [NSButton] {
+    (view as? NSButton).map { [$0] } ?? view.subviews.flatMap(buttons)
+}
+let controls = buttons(controller.window!.contentView!)
+let reports = controls.filter { $0.title == "Report Issue" }
+precondition(reports.count == 1)
+let report = reports[0]
+precondition(report.target === controller && report.action != nil)
+_ = controller.perform(report.action!, with: report)
+controller.openBugURL = { url in opened.append(url); return true }
+_ = controller.perform(report.action!, with: report)
+precondition(opened.map(\.absoluteString) == Array(repeating: "https://github.com/adyshev/internal-display/issues/new?template=bug_report.yml", count: 2))
+precondition(stats.totals() == before)
+precondition(defaults.integer(forKey: "unrelated-setting") == 42)
+precondition(controls.contains { $0.title == "Privacy…" })
+print("PASS About GitHub link")
+''')
+            build = subprocess.run(['swiftc', '-swift-version', '5', '-module-cache-path', str(p/'cache'), *[str(ROOT/'Sources'/name) for name in ['DisplayStatistics.swift', 'BugReporting.swift', 'StatisticsWindow.swift']], str(p/'main.swift'), '-o', str(p/'test')], capture_output=True, text=True, timeout=120)
+            self.assertEqual(build.returncode, 0, build.stderr)
+            result = subprocess.run([str(p/'test')], capture_output=True, text=True, timeout=30)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('PASS About GitHub link', result.stdout)
