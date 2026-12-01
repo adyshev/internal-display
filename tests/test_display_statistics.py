@@ -81,7 +81,10 @@ print("PASS local statistics")
             p = Path(tmp)
             (p / 'main.swift').write_text(r'''
 import AppKit
+func checkpoint(_ stage: String) { FileHandle.standardError.write(Data(("ABOUT_STAGE:" + stage + "\n").utf8)) }
+checkpoint("before-app")
 let app = NSApplication.shared
+checkpoint("after-app")
 app.setActivationPolicy(.prohibited)
 let suite = "about-report-test-" + UUID().uuidString
 let defaults = UserDefaults(suiteName: suite)!
@@ -89,13 +92,16 @@ defer { defaults.removePersistentDomain(forName: suite) }
 defaults.set(42, forKey: "unrelated-setting")
 let stats = DisplayStatistics(defaults: defaults)
 let before = stats.totals()
+checkpoint("before-window")
 let controller = StatisticsWindow(statistics: stats)
+checkpoint("after-window")
 var opened: [URL] = []
 controller.openBugURL = { url in opened.append(url); return false }
 func buttons(_ view: NSView) -> [NSButton] {
     (view as? NSButton).map { [$0] } ?? view.subviews.flatMap(buttons)
 }
 let controls = buttons(controller.window!.contentView!)
+checkpoint("before-action")
 let reports = controls.filter { $0.title == "Report Issue" }
 precondition(reports.count == 1)
 let report = reports[0]
@@ -107,10 +113,16 @@ precondition(opened.map(\.absoluteString) == Array(repeating: "https://github.co
 precondition(stats.totals() == before)
 precondition(defaults.integer(forKey: "unrelated-setting") == 42)
 precondition(controls.contains { $0.title == "Privacy…" })
+checkpoint("complete")
 print("PASS About GitHub link")
 ''')
             build = subprocess.run(['swiftc', '-swift-version', '5', '-module-cache-path', str(p/'cache'), *[str(ROOT/'Sources'/name) for name in ['DisplayStatistics.swift', 'BugReporting.swift', 'StatisticsWindow.swift']], str(p/'main.swift'), '-o', str(p/'test')], capture_output=True, text=True, timeout=120)
             self.assertEqual(build.returncode, 0, build.stderr)
-            result = subprocess.run([str(p/'test')], capture_output=True, text=True, timeout=30)
+            try:
+                result = subprocess.run([str(p/'test')], capture_output=True, text=True, timeout=30)
+            except subprocess.TimeoutExpired as error:
+                output = (error.stderr or b'').decode(errors='replace')
+                stages = [x.split('ABOUT_STAGE:', 1)[1] for x in output.splitlines() if x.startswith('ABOUT_STAGE:')]
+                self.fail('About harness timed out after stage: ' + (stages[-1] if stages else 'startup'))
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn('PASS About GitHub link', result.stdout)
