@@ -28,16 +28,23 @@ let defaults=UserDefaults(suiteName:suite)!
 defer { defaults.removePersistentDomain(forName:suite) }
 defaults.set(true,forKey:UpdateLaunch.marker)
 verify(UpdateLaunch.consume(defaults)); verify(!UpdateLaunch.consume(defaults))
+let armArchitecture = UpdateArchitecture.appleSilicon
 let feed=URL(string:"https://updates.example.test/updates/beta/appcast.xml")!
 let archive=URL(string:"https://updates.example.test/updates/beta/20.zip")!
-verify(BetaUpdatePolicy.allowed(build:"20",current:"19",channel:"beta",compatibility:BetaUpdatePolicy.compatibility,archive:archive,feed:feed))
-for channel in [nil,"stable",""] { verify(!BetaUpdatePolicy.allowed(build:"20",current:"19",channel:channel,compatibility:BetaUpdatePolicy.compatibility,archive:archive,feed:feed)) }
+verify(BetaUpdatePolicy.allowed(build:"20",current:"19",channel:"beta",compatibility:armArchitecture.compatibility,archive:archive,feed:feed,architecture:armArchitecture))
+for channel in [nil,"stable",""] { verify(!BetaUpdatePolicy.allowed(build:"20",current:"19",channel:channel,compatibility:armArchitecture.compatibility,archive:archive,feed:feed,architecture:armArchitecture)) }
 for url in ["http://updates.example.test/updates/beta/20.zip","https://elsewhere.example.test/updates/beta/20.zip","https://updates.example.test/updates/stable/20.zip"] {
- verify(!BetaUpdatePolicy.allowed(build:"20",current:"19",channel:"beta",compatibility:BetaUpdatePolicy.compatibility,archive:URL(string:url),feed:feed))
+ verify(!BetaUpdatePolicy.allowed(build:"20",current:"19",channel:"beta",compatibility:armArchitecture.compatibility,archive:URL(string:url),feed:feed,architecture:armArchitecture))
 }
-verify(!BetaUpdatePolicy.allowed(build:"19",current:"19",channel:"beta",compatibility:BetaUpdatePolicy.compatibility,archive:archive,feed:feed))
-verify(!BetaUpdatePolicy.allowed(build:"20",current:"19",channel:"beta",compatibility:"unknown",archive:archive,feed:feed))
-// Exercise both architecture contracts on the native test host; no Intel code execution.
+verify(!BetaUpdatePolicy.allowed(build:"19",current:"19",channel:"beta",compatibility:armArchitecture.compatibility,archive:archive,feed:feed,architecture:armArchitecture))
+verify(!BetaUpdatePolicy.allowed(build:"20",current:"19",channel:"beta",compatibility:"unknown",archive:archive,feed:feed,architecture:armArchitecture))
+// Assert native profile selection separately from the explicit ARM URL fixture.
+#if arch(x86_64)
+verify(UpdateArchitecture.current == .intel)
+#elseif arch(arm64)
+verify(UpdateArchitecture.current == .appleSilicon)
+#endif
+// Exercise both architecture contracts in the native policy harness.
 for architecture in UpdateArchitecture.allCases {
  let other: UpdateArchitecture = architecture == .intel ? .appleSilicon : .intel
  let feed = URL(string: "https://updates.example.test" + architecture.feedPath)!
@@ -48,6 +55,9 @@ for architecture in UpdateArchitecture.allCases {
   BetaUpdatePolicy.allowed(build:"38", current:"37", channel:"beta", compatibility:contract, archive:candidate, feed:source, architecture:architecture)
  }
  verify(accepts(archive, feed, architecture.compatibility))
+ if architecture == .current {
+  verify(BetaUpdatePolicy.allowed(build:"38", current:"37", channel:"beta", compatibility:BetaUpdatePolicy.compatibility, archive:archive, feed:feed))
+ }
  verify(!accepts(archive, otherFeed, architecture.compatibility))
  verify(!accepts(archive, feed, other.compatibility))
  for path in [other.directory + "/" + name, architecture.directory + "/nested/" + name,

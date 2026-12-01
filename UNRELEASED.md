@@ -1,5 +1,6 @@
 # Unreleased changes
 
+- Use the standard isolated hosted Intel macOS runner for public CI while still building both target architectures; make test fixtures explicit about platform behavior.
 - Include the MIT license and third-party notices in future app bundles and verify them during packaging.
 - Publish application source under MIT with a product README, reviewed interface images and public GitHub bug form.
 - Replace the native custom reporting form/upload/retry queue with a fixed browser link; clear only obsolete report retry storage and preserve local error messaging, settings and recovery.

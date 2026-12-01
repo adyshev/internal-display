@@ -17,7 +17,7 @@ concurrency:
 jobs:
   app-ci:
     name: app-ci
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 20
     outputs:
       release: ${{ steps.version.outputs.release }}
@@ -93,7 +93,7 @@ jobs:
     name: Publish beta release
     needs: app-ci
     if: github.repository == 'adyshev/internal-display' && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.app-ci.outputs.release == 'true'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 10
     concurrency:
       group: internal-display-beta-${{ github.sha }}

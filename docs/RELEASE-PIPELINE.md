@@ -27,7 +27,7 @@ protection; do not claim GitHub enforces a gate unless configured and verified.
 
 ## Isolated public validation
 
-Public and fork PRs use standard GitHub-hosted `macos-26` runners with a read-only
+Public and fork PRs use standard GitHub-hosted `macos-26-intel` runners with a read-only
 contents token and checkout credential persistence disabled. There is no private
 self-hosted runner, signing/deployment secret, `pull_request_target` execution,
 local runner installation or paid runner upgrade. The report backend and its

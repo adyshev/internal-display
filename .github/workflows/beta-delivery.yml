@@ -22,7 +22,7 @@ jobs:
       vars.BETA_DELIVERY_ENABLED == 'true' &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))
-    runs-on: macos-26
+    runs-on: macos-26-intel
     outputs:
       published: ${{ steps.gate.outputs.published }}
     steps:
@@ -45,7 +45,7 @@ jobs:
   prepare:
     needs: release-gate
     if: needs.release-gate.outputs.published == 'true'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 40
     environment: beta-signing
     outputs:
@@ -92,7 +92,7 @@ jobs:
         run: python3 scripts/configure-release-keychain.py --cleanup
   stage:
     needs: prepare
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 25
     environment: beta-staging
     concurrency:
