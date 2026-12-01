@@ -1,5 +1,6 @@
 """Local aggregation with synthetic time; no display/helper/network operations."""
 import subprocess
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -76,6 +77,7 @@ print("PASS local statistics")
             run = subprocess.run([str(executable)],capture_output=True,text=True,timeout=30)
             self.assertEqual(run.returncode,0,run.stderr)
 
+    @unittest.skipIf(os.environ.get("GITHUB_ACTIONS") == "true", "Native About window rendering requires an interactive desktop; fixed-URL action is tested without a window")
     def test_about_report_issue_opens_only_fixed_github_form(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp)
@@ -126,3 +128,22 @@ print("PASS About GitHub link")
                 self.fail('About harness timed out after stage: ' + (stages[-1] if stages else 'startup'))
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn('PASS About GitHub link', result.stdout)
+
+    def test_github_action_without_application_or_window(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            (p/'main.swift').write_text(r'''
+import Foundation
+var urls: [URL] = []
+let untouched = ["synthetic-setting": 42]
+BugReporting.open { url in urls.append(url); return false }
+BugReporting.open { url in urls.append(url); return true }
+precondition(urls.map(\.absoluteString) == Array(repeating: "https://github.com/adyshev/internal-display/issues/new?template=bug_report.yml", count: 2))
+precondition(untouched == ["synthetic-setting": 42])
+print("PASS fixed GitHub action without AppKit")
+''')
+            result = subprocess.run(['swiftc', '-swift-version', '5', '-module-cache-path', str(p/'cache'), str(ROOT/'Sources/BugReporting.swift'), str(p/'main.swift'), '-o', str(p/'test')], capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            result = subprocess.run([str(p/'test')], capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('PASS fixed GitHub action without AppKit', result.stdout)

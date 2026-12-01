@@ -137,7 +137,7 @@ final class StatisticsWindow: NSWindowController {
         line.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
     }
     @objc private func reportIssue() {
-        _ = openBugURL(BugReporting.issueURL)
+        BugReporting.open(using: openBugURL)
     }
     @objc private func openWebsite() {
         NSWorkspace.shared.open(URL(string: "https://display.heet.me")!)

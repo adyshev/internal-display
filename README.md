@@ -57,7 +57,7 @@ Physical testing covers limited setups. Apple Silicon OFF/ON and recovery observ
 2. Keep one installed copy at a stable location, especially if you enable Launch at login. Quit an older copy before opening another.
 3. Check your recovery shortcut in Settings, then choose **Turn Off** from the menu bar.
 
-The current downloadable beta is **1.8.5** and is **not notarized by Apple**. Check the website for current release details and checksums. This repository also contains unreleased changes; source publication does not replace the existing download or update artifacts. See [UNRELEASED.md](UNRELEASED.md).
+Website beta builds are **not notarized by Apple**. Check the website for the current downloadable version, release details and checksums. A source release does not replace website downloads or update artifacts until its delivery gates pass. See [UNRELEASED.md](UNRELEASED.md).
 
 ## Recovery and limits
 

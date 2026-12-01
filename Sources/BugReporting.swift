@@ -4,6 +4,10 @@ import Foundation
 enum BugReporting {
     static let issueURL = URL(string: "https://github.com/adyshev/internal-display/issues/new?template=bug_report.yml")!
 
+    static func open(using openURL: (URL) -> Bool) {
+        _ = openURL(issueURL)
+    }
+
     static func discardLegacyRetry(defaults: UserDefaults) {
         defaults.removeObject(forKey: "pendingManualBugReport")
     }
