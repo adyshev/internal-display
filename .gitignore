@@ -1,0 +1,25 @@
+/build/
+/diagnostics/local/
+.DS_Store
+**/__pycache__/
+*.log
+
+# Machine-specific handoffs, credentials and packaging outputs stay local.
+/LOCAL-CONTEXT.md
+.env
+.env.*
+*.p12
+*.p8
+*.key
+*.pem
+*.dmg
+*.zip
+
+# Terraform state/variables may contain account metadata. Only lock files are tracked.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
